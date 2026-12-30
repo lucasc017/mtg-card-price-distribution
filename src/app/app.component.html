@@ -1,0 +1,216 @@
+<main class="page-shell">
+  <header class="hero">
+    <p class="eyebrow">Magic: The Gathering utility</p>
+    <h1>Card Price Splitter</h1>
+    <p class="intro">
+      Divide a purchase total across individual cards with exact cents. Everything is calculated
+      privately in this browser.
+    </p>
+  </header>
+
+  <nav class="mode-tabs" aria-label="Calculator type">
+    <button type="button" [class.active]="mode === 'standard'" (click)="selectMode('standard')">
+      Standard calculator
+    </button>
+    <button type="button" [class.active]="mode === 'advanced'" (click)="selectMode('advanced')">
+      Multiple sets
+    </button>
+  </nav>
+
+  @if (mode === 'standard') {
+    <section class="panel" aria-labelledby="standard-heading">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">One purchase</p>
+          <h2 id="standard-heading">Split the total evenly</h2>
+        </div>
+        <span class="privacy-badge">No data leaves this device</span>
+      </div>
+
+      <form [formGroup]="standardForm" (ngSubmit)="calculateStandard()" novalidate>
+        <div class="form-grid">
+          <label>
+            <span>Total price (USD)</span>
+            <input formControlName="total" inputmode="decimal" placeholder="28.61" autocomplete="off">
+          </label>
+          <label>
+            <span>Number of cards</span>
+            <input formControlName="cards" inputmode="numeric" placeholder="36" autocomplete="off">
+          </label>
+          <label>
+            <span>Maximum price difference</span>
+            <select formControlName="maxSpread">
+              <option value="0">$0.00 — exactly equal</option>
+              <option value="1">$0.01 — recommended</option>
+              <option value="2">$0.02</option>
+              <option value="3">$0.03</option>
+            </select>
+          </label>
+        </div>
+        <button class="primary-button" type="submit">Calculate distribution</button>
+      </form>
+
+      @if (standardError) {
+        <p class="error" role="alert">{{ standardError }}</p>
+      }
+
+      @if (standardResult; as result) {
+        <section class="result-card" aria-live="polite">
+          <div class="result-title">
+            <div>
+              <p class="eyebrow">Exact distribution</p>
+              <h2>Your card prices</h2>
+            </div>
+            <button class="secondary-button" type="button" (click)="copyStandardDistribution()">
+              Copy distribution
+            </button>
+          </div>
+          <div class="tiers">
+            @for (tier of result.tiers; track tier.priceCents.toString()) {
+              <div class="tier">
+                <strong>{{ quantity(tier.quantity) }} cards</strong>
+                <span>×</span>
+                <strong>{{ money(tier.priceCents) }}</strong>
+              </div>
+            }
+          </div>
+          @if (copyMessage) {
+            <p class="copy-message" role="status">{{ copyMessage }}</p>
+          }
+          <dl class="summary-grid">
+            <div><dt>Total cards</dt><dd>{{ quantity(result.cardCount) }}</dd></div>
+            <div><dt>Calculated total</dt><dd>{{ money(result.totalCents) }}</dd></div>
+            <div><dt>Price difference</dt><dd>{{ money(result.spreadCents) }}</dd></div>
+            <div><dt>Exact match</dt><dd class="success">Yes</dd></div>
+          </dl>
+        </section>
+      }
+    </section>
+  } @else {
+    <section class="panel" aria-labelledby="advanced-heading">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Tax and shared charges</p>
+          <h2 id="advanced-heading">Split multiple card sets</h2>
+        </div>
+        <span class="privacy-badge">In-memory only</span>
+      </div>
+      <p class="helper">
+        Enter each set’s pre-tax subtotal. Shared charges are allocated proportionally using
+        largest-remainder rounding, then each set is split independently.
+      </p>
+
+      <form [formGroup]="advancedForm" (ngSubmit)="calculateAdvanced()" novalidate>
+        <div class="set-list" formArrayName="sets">
+          @for (set of sets.controls; track trackSet($index); let index = $index) {
+            <div class="set-row" [formGroupName]="index">
+              <div class="set-number">{{ index + 1 }}</div>
+              <label>
+                <span>Set name <em>(optional)</em></span>
+                <input formControlName="name" placeholder="Commander deck" autocomplete="off">
+              </label>
+              <label>
+                <span>Cards</span>
+                <input formControlName="cards" inputmode="numeric" placeholder="6" autocomplete="off">
+              </label>
+              <label>
+                <span>Pre-tax price</span>
+                <input formControlName="subtotal" inputmode="decimal" placeholder="39.99" autocomplete="off">
+              </label>
+              <button
+                class="icon-button"
+                type="button"
+                [disabled]="sets.length === 1"
+                (click)="removeSet(index)"
+                [attr.aria-label]="'Remove set ' + (index + 1)"
+              >×</button>
+            </div>
+          }
+        </div>
+        <button class="add-button" type="button" (click)="addSet()">+ Add another set</button>
+
+        <div class="form-grid shared-fields">
+          <label>
+            <span>Sales tax (USD)</span>
+            <input formControlName="tax" inputmode="decimal" placeholder="7.25" autocomplete="off">
+          </label>
+          <label>
+            <span>Shipping or other charges</span>
+            <input formControlName="shipping" inputmode="decimal" placeholder="0.00" autocomplete="off">
+          </label>
+          <label>
+            <span>Overall amount paid <em>(optional)</em></span>
+            <input formControlName="paid" inputmode="decimal" placeholder="107.23" autocomplete="off">
+          </label>
+          <label>
+            <span>Maximum price difference</span>
+            <select formControlName="maxSpread">
+              <option value="0">$0.00 — exactly equal</option>
+              <option value="1">$0.01 — recommended</option>
+              <option value="2">$0.02</option>
+              <option value="3">$0.03</option>
+            </select>
+          </label>
+        </div>
+        <button class="primary-button" type="submit">Calculate all sets</button>
+      </form>
+
+      @if (advancedError) {
+        <p class="error" role="alert">{{ advancedError }}</p>
+      }
+
+      @if (advancedResult; as result) {
+        <section class="advanced-results" aria-live="polite">
+          @for (set of result.sets; track $index) {
+            <article class="result-card set-result">
+              <div class="result-title">
+                <div>
+                  <p class="eyebrow">Set {{ $index + 1 }}</p>
+                  <h2>{{ set.name }}</h2>
+                </div>
+                <strong>{{ money(set.totalCents) }}</strong>
+              </div>
+              <p class="allocation">
+                {{ money(set.subtotalCents) }} pre-tax
+                <span>+</span> {{ money(set.taxCents) }} tax
+                @if (hasCharge(set.shippingCents)) {
+                  <span>+</span> {{ money(set.shippingCents) }} charges
+                }
+              </p>
+              <div class="tiers">
+                @for (tier of set.distribution.tiers; track tier.priceCents.toString()) {
+                  <div class="tier">
+                    <strong>{{ quantity(tier.quantity) }} cards</strong>
+                    <span>×</span>
+                    <strong>{{ money(tier.priceCents) }}</strong>
+                  </div>
+                }
+              </div>
+            </article>
+          }
+          <section class="combined-summary">
+            <div>
+              <p class="eyebrow">Purchase reconciliation</p>
+              <h2>Combined total</h2>
+            </div>
+            <dl class="summary-grid">
+              <div><dt>Pre-tax subtotal</dt><dd>{{ money(result.subtotalCents) }}</dd></div>
+              <div><dt>Sales tax</dt><dd>{{ money(result.taxCents) }}</dd></div>
+              <div><dt>Shared charges</dt><dd>{{ money(result.shippingCents) }}</dd></div>
+              <div><dt>Calculated total</dt><dd>{{ money(result.calculatedTotalCents) }}</dd></div>
+              @if (result.paidCents !== undefined && result.differenceCents !== undefined) {
+                <div><dt>Amount paid</dt><dd>{{ money(result.paidCents) }}</dd></div>
+                <div><dt>Exact match</dt><dd [class.success]="isExact(result.differenceCents)">{{ exactDifference(result.differenceCents) }}</dd></div>
+              }
+            </dl>
+          </section>
+        </section>
+      }
+    </section>
+  }
+
+  <footer>
+    <p>Calculations use integer cents. No purchases, card names, or results are stored or sent anywhere.</p>
+    <p>Open source under the MIT License.</p>
+  </footer>
+</main>
