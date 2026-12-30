@@ -18,11 +18,28 @@ function createDocument(): { document: Document; attributes: Map<string, string>
   };
 }
 
+function withDocument<T>(document: Document, callback: () => T): T {
+  const originalDocument = globalThis.document;
+  Object.defineProperty(globalThis, 'document', {
+    configurable: true,
+    value: document,
+  });
+
+  try {
+    return callback();
+  } finally {
+    Object.defineProperty(globalThis, 'document', {
+      configurable: true,
+      value: originalDocument,
+    });
+  }
+}
+
 describe('ThemeService', () => {
   it('starts in system mode without a theme override', () => {
     const { document, attributes } = createDocument();
 
-    const service = new ThemeService(document);
+    const service = withDocument(document, () => new ThemeService());
 
     expect(service.theme()).toBe('system');
     expect(attributes.has('data-theme')).toBe(false);
@@ -30,7 +47,7 @@ describe('ThemeService', () => {
 
   it.each(THEME_OPTIONS)('applies the registered %s theme', ({ value }) => {
     const { document, attributes } = createDocument();
-    const service = new ThemeService(document);
+    const service = withDocument(document, () => new ThemeService());
 
     service.setTheme(value);
 
@@ -44,7 +61,7 @@ describe('ThemeService', () => {
 
   it('removes an explicit override when returning to system mode', () => {
     const { document, attributes } = createDocument();
-    const service = new ThemeService(document);
+    const service = withDocument(document, () => new ThemeService());
 
     service.setTheme('dark');
     service.setTheme('system');
@@ -55,7 +72,7 @@ describe('ThemeService', () => {
 
   it('rejects a theme that is not registered', () => {
     const { document } = createDocument();
-    const service = new ThemeService(document);
+    const service = withDocument(document, () => new ThemeService());
 
     expect(() => service.setTheme('sepia' as never)).toThrow('Unsupported theme: sepia');
   });

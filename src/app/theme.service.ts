@@ -14,10 +14,9 @@ export function isTheme(value: string): value is Theme {
 
 @Injectable({ providedIn: 'root' })
 export class ThemeService {
+  private readonly document = globalThis.document;
   private readonly selectedTheme = signal<Theme>('system');
   public readonly theme = this.selectedTheme.asReadonly();
-
-  public constructor(private readonly document: Document = globalThis.document) {}
 
   public setTheme(theme: Theme): void {
     if (!isTheme(theme)) {
