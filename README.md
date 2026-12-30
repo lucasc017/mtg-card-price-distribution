@@ -46,6 +46,14 @@ The calculator accepts only non-negative dollar values with at most two decimal 
 positive whole-number card counts. Inputs remain in Angular form controls in memory and are
 discarded on reload. No user-entered values are interpolated as HTML or sent to a service.
 
+## Themes
+
+The theme picker supports System, Light, and Dark modes. System follows the device color
+preference, while a manually selected theme applies only for the current page session; no
+preference is stored in the browser. To add another color scheme, add a registered option in
+`src/app/theme.service.ts` and define its semantic token overrides in `src/styles.css`.
+Component styles should use those tokens rather than hard-coded colors.
+
 ## License
 
 MIT. See [LICENSE](LICENSE).

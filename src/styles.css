@@ -1,9 +1,81 @@
 :root {
+  color-scheme: light;
+  --page-background: #f1f5f3;
+  --surface: #ffffff;
+  --surface-subtle: #f6faf8;
+  --surface-muted: #f6f8f7;
+  --control-surface: #ffffff;
   --ink: #182b3d;
   --muted: #607078;
   --accent: #1d9279;
   --accent-dark: #126650;
+  --accent-hover: #147b68;
   --line: #dce5e2;
+  --line-strong: #c8d2d1;
+  --focus: #49a58a88;
+  --on-accent: #ffffff;
+  --success-surface: #e8f5ee;
+  --success: #207c4e;
+  --success-badge: #267148;
+  --error-surface: #fff0ed;
+  --error-border: #d35343;
+  --error: #91372d;
+  --shadow: #2034470d;
+  --active-shadow: #182b3d12;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --page-background: #101817;
+    --surface: #182522;
+    --surface-subtle: #1c2d29;
+    --surface-muted: #1c2927;
+    --control-surface: #14201e;
+    --ink: #e5efeb;
+    --muted: #aabdb7;
+    --accent: #59d3b1;
+    --accent-dark: #80e6c8;
+    --accent-hover: #78e3c4;
+    --line: #38514a;
+    --line-strong: #537068;
+    --focus: #6ae1c288;
+    --on-accent: #09231c;
+    --success-surface: #163d2d;
+    --success: #79dfa5;
+    --success-badge: #9ae9ba;
+    --error-surface: #4b211f;
+    --error-border: #f27968;
+    --error: #ffb0a3;
+    --shadow: #00000055;
+    --active-shadow: #00000055;
+  }
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --page-background: #101817;
+  --surface: #182522;
+  --surface-subtle: #1c2d29;
+  --surface-muted: #1c2927;
+  --control-surface: #14201e;
+  --ink: #e5efeb;
+  --muted: #aabdb7;
+  --accent: #59d3b1;
+  --accent-dark: #80e6c8;
+  --accent-hover: #78e3c4;
+  --line: #38514a;
+  --line-strong: #537068;
+  --focus: #6ae1c288;
+  --on-accent: #09231c;
+  --success-surface: #163d2d;
+  --success: #79dfa5;
+  --success-badge: #9ae9ba;
+  --error-surface: #4b211f;
+  --error-border: #f27968;
+  --error: #ffb0a3;
+  --shadow: #00000055;
+  --active-shadow: #00000055;
 }
 
 * {
@@ -11,7 +83,7 @@
 }
 
 body {
-  background: #f1f5f3;
+  background: var(--page-background);
   color: var(--ink);
   font-family: Inter, ui-sans-serif, system-ui, sans-serif;
   margin: 0;

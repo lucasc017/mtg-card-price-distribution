@@ -14,6 +14,7 @@ import {
   parseOptionalCents,
   parseCents,
 } from './calculator/money';
+import { isTheme, THEME_OPTIONS, ThemeService } from './theme.service';
 
 type CalculatorMode = 'standard' | 'advanced';
 
@@ -26,6 +27,8 @@ type CalculatorMode = 'standard' | 'advanced';
 })
 export class AppComponent {
   private readonly formBuilder = inject(FormBuilder);
+  protected readonly themeService = inject(ThemeService);
+  protected readonly themeOptions = THEME_OPTIONS;
 
   protected mode: CalculatorMode = 'standard';
   protected standardResult: DistributionResult | null = null;
@@ -55,6 +58,12 @@ export class AppComponent {
   protected selectMode(mode: CalculatorMode): void {
     this.mode = mode;
     this.copyMessage = '';
+  }
+
+  protected setTheme(theme: string): void {
+    if (isTheme(theme)) {
+      this.themeService.setTheme(theme);
+    }
   }
 
   protected addSet(): void {

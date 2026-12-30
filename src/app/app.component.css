@@ -47,8 +47,24 @@ h2 {
   line-height: 1.65;
 }
 
+.theme-picker {
+  align-items: center;
+  display: flex;
+  gap: 0.6rem;
+  margin-top: 1.25rem;
+}
+
+.theme-picker label {
+  display: block;
+}
+
+.theme-picker select {
+  min-height: 2.5rem;
+  width: auto;
+}
+
 .mode-tabs {
-  background: #e5e9e7;
+  background: var(--surface-muted);
   border-radius: 0.75rem;
   display: inline-flex;
   gap: 0.25rem;
@@ -71,16 +87,16 @@ h2 {
 }
 
 .mode-tabs button.active {
-  background: white;
-  box-shadow: 0 2px 8px #182b3d12;
+  background: var(--surface);
+  box-shadow: 0 2px 8px var(--active-shadow);
   color: var(--ink);
 }
 
 .panel {
-  background: rgba(255, 255, 255, 0.88);
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 1.25rem;
-  box-shadow: 0 1rem 3rem #2034470d;
+  box-shadow: 0 1rem 3rem var(--shadow);
   padding: clamp(1.25rem, 4vw, 2.4rem);
 }
 
@@ -93,9 +109,9 @@ h2 {
 }
 
 .privacy-badge {
-  background: #e8f5ee;
+  background: var(--success-surface);
   border-radius: 99px;
-  color: #267148;
+  color: var(--success-badge);
   flex-shrink: 0;
   font-size: 0.75rem;
   font-weight: 700;
@@ -124,8 +140,8 @@ label em {
 }
 
 input, select {
-  background: white;
-  border: 1px solid #c8d2d1;
+  background: var(--control-surface);
+  border: 1px solid var(--line-strong);
   border-radius: 0.6rem;
   box-sizing: border-box;
   color: var(--ink);
@@ -136,7 +152,7 @@ input, select {
 }
 
 input:focus, select:focus, button:focus-visible {
-  outline: 3px solid #49a58a55;
+  outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
 
@@ -149,33 +165,33 @@ input:focus, select:focus, button:focus-visible {
 .primary-button {
   background: var(--accent);
   border: 0;
-  color: white;
+  color: var(--on-accent);
   cursor: pointer;
   font: inherit;
   transition: background 120ms ease;
 }
 
 .primary-button:hover {
-  background: #147b68;
+  background: var(--accent-hover);
 }
 
 .secondary-button {
-  background: #edf4f1;
-  color: #166a59;
+  background: var(--surface-subtle);
+  color: var(--accent-dark);
   white-space: nowrap;
 }
 
 .error {
-  background: #fff0ed;
-  border-left: 4px solid #d35343;
-  color: #91372d;
+  background: var(--error-surface);
+  border-left: 4px solid var(--error-border);
+  color: var(--error);
   margin: 1.4rem 0 0;
   padding: 0.8rem 1rem;
 }
 
 .result-card, .combined-summary {
-  background: #f6faf8;
-  border: 1px solid #dcebe5;
+  background: var(--surface-subtle);
+  border: 1px solid var(--line);
   border-radius: 0.9rem;
   margin-top: 2rem;
   padding: clamp(1rem, 3vw, 1.5rem);
@@ -188,7 +204,7 @@ input:focus, select:focus, button:focus-visible {
 
 .tier {
   align-items: center;
-  background: white;
+  background: var(--surface);
   border-radius: 0.6rem;
   color: var(--muted);
   display: flex;
@@ -228,11 +244,11 @@ dd {
 }
 
 .success {
-  color: #207c4e;
+  color: var(--success);
 }
 
 .copy-message {
-  color: #207c4e;
+  color: var(--success);
   font-size: 0.85rem;
   margin: 0.75rem 0 0;
   text-align: right;
@@ -245,7 +261,7 @@ dd {
 
 .set-row {
   align-items: end;
-  background: #f6f8f7;
+  background: var(--surface-muted);
   border: 1px solid var(--line);
   border-radius: 0.75rem;
   display: grid;

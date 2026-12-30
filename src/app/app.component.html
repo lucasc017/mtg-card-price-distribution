@@ -6,6 +6,19 @@
       Divide a purchase total across individual cards with exact cents. Everything is calculated
       privately in this browser.
     </p>
+    <div class="theme-picker">
+      <label for="theme-select">Theme</label>
+      <select
+        id="theme-select"
+        [value]="themeService.theme()"
+        (change)="setTheme(themeSelect.value)"
+        #themeSelect
+      >
+        @for (option of themeOptions; track option.value) {
+          <option [value]="option.value">{{ option.label }}</option>
+        }
+      </select>
+    </div>
   </header>
 
   <nav class="mode-tabs" aria-label="Calculator type">
